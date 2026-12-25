@@ -1,0 +1,59 @@
+name: Screenshot Tidy macOS
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcodebuild -project ScreenshotTidy.xcodeproj -list
+
+      - name: Build universal macOS app
+        run: |
+          xcodebuild -project ScreenshotTidy.xcodeproj -scheme ScreenshotTidy \
+            -configuration Release -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- build
+
+      - name: Run XCTest with synthetic fixtures
+        run: |
+          xcodebuild -project ScreenshotTidy.xcodeproj -scheme ScreenshotTidy \
+            -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/ScreenshotTidy.xcresult" \
+            CODE_SIGN_IDENTITY=- test
+
+      - name: Verify and package the app
+        run: |
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Release/ScreenshotTidy.app"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/ScreenshotTidy"
+          codesign --verify --strict --verbose=2 "$app"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/ScreenshotTidy.zip"
+          unzip -tq "$RUNNER_TEMP/ScreenshotTidy.zip"
+
+      - name: Upload tested build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenshotTidy-macOS
+          path: ${{ runner.temp }}/ScreenshotTidy.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

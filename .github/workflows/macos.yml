@@ -16,7 +16,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -50,7 +50,7 @@ jobs:
           unzip -tq "$RUNNER_TEMP/ScreenshotTidy.zip"
 
       - name: Upload tested build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ScreenshotTidy-macOS
           path: ${{ runner.temp }}/ScreenshotTidy.zip

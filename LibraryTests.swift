@@ -46,11 +46,11 @@ final class LibraryTests: XCTestCase {
         try Data([1, 2]).write(to: root.appendingPathComponent("broken.jpeg"))
         try fm.createSymbolicLink(at: root.appendingPathComponent("link.png"), withDestinationURL: file)
         let standard = try lib.scan(allImages: false)
-        XCTAssertEqual(Set(standard.shots.map(\.name)), [first, second])
+        XCTAssertEqual(Set(standard.shots.map(\.name)), [first, second], "\(standard.issues)")
         XCTAssertTrue(standard.shots.allSatisfy { $0.exact == 1 && $0.similar == nil })
         let all = try lib.scan(allImages: true)
         XCTAssertEqual(Set(all.shots.map(\.name)), [first, second, "other.png"])
-        XCTAssertTrue(all.issues.contains { $0.name == "broken.jpeg" })
+        XCTAssertTrue(all.issues.contains { $0.name == root.appendingPathComponent("broken.jpeg").path }, "\(all.issues)")
         XCTAssertFalse(Library.matches(root.appendingPathComponent("file.pdf"), allImages: true))
     }
 

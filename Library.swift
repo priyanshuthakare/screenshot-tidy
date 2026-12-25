@@ -132,8 +132,11 @@ struct Library {
     }
 
     private func read(_ url: URL) throws -> (Data, Stamp, String) {
-        guard url.deletingLastPathComponent().standardizedFileURL.path.utf8.elementsEqual(folder.path.utf8),
-              url.standardizedFileURL.path.utf8.elementsEqual(url.path.utf8) else { throw Self.changed }
+        // Compare the exact direct-child path without resolving a potentially replaced link.
+        let name = url.lastPathComponent
+        guard !name.isEmpty, name != ".", name != "..", !name.contains("/"),
+              folder.appendingPathComponent(name, isDirectory: false).path.utf8.elementsEqual(url.path.utf8)
+        else { throw Problem("File path is outside the selected folder.") }
         try checkFolder()
         let before = try Self.inspect(url)
         guard before.bytes <= 128 * 1024 * 1024 else { throw Problem("Over the 128 MiB review limit.") }

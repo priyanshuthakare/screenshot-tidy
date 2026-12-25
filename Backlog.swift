@@ -9,7 +9,7 @@ struct Scope {
     var allImages = false
 
     mutating func add(_ urls: [URL]) {
-        for url in urls.map(\.standardizedFileURL) where !folders.contains(where: { $0.path == url.path }) {
+        for url in urls where !folders.contains(where: { $0.path == url.path }) {
             folders.append(url)
         }
     }

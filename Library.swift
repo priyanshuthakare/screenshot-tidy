@@ -107,7 +107,8 @@ struct Library {
     private static let changed = Problem("Missing, replaced or changed. Rescan before trying again.")
 
     init(_ url: URL) throws {
-        folder = url.standardizedFileURL
+        // Keep the picker's spelling (e.g. /var vs /private/var) throughout the review.
+        folder = url
         identity = try Self.inspect(folder, directory: true)
     }
 
@@ -188,8 +189,11 @@ struct Library {
 
     func scan(allImages: Bool, excluding: String = "") throws -> Review {
         try checkFolder()
-        let urls = try FileManager.default.contentsOfDirectory(at: folder,
+        let entries = try FileManager.default.contentsOfDirectory(at: folder,
             includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+        // Enumeration may canonicalize the parent. Use only the returned child name
+        // under the original, identity-checked directory, without resolving links.
+        let urls = entries.map { folder.appendingPathComponent($0.lastPathComponent, isDirectory: false) }
         var result = Review()
         // Swift String equality folds canonically equivalent Unicode spellings.
         // Never let a single checkbox refer to two directory entries.

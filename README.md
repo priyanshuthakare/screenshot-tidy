@@ -74,6 +74,10 @@ Use disposable images made from a blank drawing, shapes and text. Save a PNG und
 - [ ] While the final alert is open, rename or replace the only keeper. Confirm on synthetic fixtures only. Verify affected candidates stay put, unrelated confirmed files can succeed, reports identify full paths and Finder Put Back restores to the correct folders.
 - [ ] Draw a synthetic image containing https://example.org/notes and 2031-09-23. With networking disconnected, explicitly run Find Links & Dates, compare to the source, select and copy text, and verify no browser opens. Repeat with blank, tiny and unclear text, and a modified file. Verify no OCR runs on scan, no automatic clipboard changes and no staging changes.
 
-## Verification status
+## GitHub Actions and verification
 
-Windows checks covered Swift tree-sitter syntax parsing, project structure and references, source membership, shared scheme XML and a static check of production file operations. These checks do not type-check Swift or validate Xcode behavior. Build, XCTest, native Trash, permissions, keyboard behavior, accessibility and actual appearance remain unverified until the Mac session.
+The [macOS workflow](https://github.com/priyanshuthakare/screenshot-tidy/actions/workflows/macos.yml) runs on branch pushes or manual dispatch. It builds a universal Release app for Apple silicon and Intel, runs Debug XCTest with synthetic fixtures and a simulated Trash mover, then verifies the architectures and ad hoc signature. Only successful runs package the app. The workflow uses read-only repository permissions and no developer credentials.
+
+Open a successful run and download **ScreenshotTidy-macOS** under Artifacts within 14 days. Extract the artifact and then ScreenshotTidy.zip to obtain ScreenshotTidy.app. This is an ad hoc signed development build without notarization. If macOS blocks it, build from source in Xcode using the steps above.
+
+CI does not verify actual UI appearance, keyboard navigation, accessibility, live OCR quality, folder permission prompts or Finder Trash and restoration. Complete the manual checklist using disposable fixtures on a Mac.
